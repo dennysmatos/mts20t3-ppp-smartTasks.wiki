@@ -90,6 +90,48 @@ Os testes de integração atuais cobrem:
 - JSON malformado retornando `400`
 - rota inexistente retornando `404`
 
+## 📋 Plano de Testes (Casos de Teste)
+
+Os casos de teste abaixo foram mapeados para garantir a cobertura das regras de negócio e a resiliência da API.
+
+### 1. Autenticação e Usuários
+| ID | Cenário | Resultado Esperado |
+|:---|:---|:---|
+| CT-01 | Cadastro de novo usuário com dados válidos | Usuário criado com sucesso (201) |
+| CT-02 | Cadastro de usuário com e-mail já existente | Erro de duplicidade (400) |
+| CT-03 | Login com credenciais válidas | Retorno do Token JWT (200) |
+| CT-04 | Login com senha incorreta ou e-mail inexistente | Erro de autenticação (401) |
+| CT-05 | Acesso ao perfil (`/users/me`) com token válido | Dados do usuário logado (200) |
+| CT-06 | Acesso ao perfil sem fornecer token | Erro de acesso negado (401) |
+
+### 2. Gerenciamento de Tarefas (Tasks)
+| ID | Cenário | Resultado Esperado |
+|:---|:---|:---|
+| CT-07 | Criação de tarefa com título e descrição | Tarefa criada e vinculada ao usuário (201) |
+| CT-08 | Listagem de tarefas do usuário logado | Apenas as tarefas pertencentes ao dono do token (200) |
+| CT-09 | Busca de tarefa específica por ID válido | Detalhes da tarefa retornados (200) |
+| CT-10 | Atualização de status de uma tarefa (PATCH) | Status alterado com sucesso (200) |
+| CT-11 | Exclusão de tarefa existente | Remoção física ou lógica da tarefa (204/200) |
+
+### 3. Filtros, Busca e Paginação
+| ID | Cenário | Resultado Esperado |
+|:---|:---|:---|
+| CT-12 | Listagem com filtro de status (ex: `completed`) | Apenas tarefas com o status solicitado (200) |
+| CT-13 | Busca textual por termo no título | Tarefas que contenham o termo no título (200) |
+| CT-14 | Paginação na listagem (`page` e `limit`) | Retorno limitado conforme parâmetros (200) |
+| CT-15 | Ordenação de tarefas por data de criação | Lista ordenada conforme `sort` (200) |
+
+### 4. Segurança e Negativos (Edge Cases)
+| ID | Cenário | Resultado Esperado |
+|:---|:---|:---|
+| CT-16 | Tentar visualizar/editar tarefa de outro usuário | Erro de "Não encontrado" ou Proibido (404/403) |
+| CT-17 | Envio de JSON malformado no corpo da requisição | Erro de Sintaxe (400) |
+| CT-18 | Envio de campos não permitidos no payload | Filtro de campos ou erro de validação (400) |
+| CT-19 | Tentar acessar rota inexistente | Retorno de Recurso não encontrado (404) |
+| CT-20 | Tentar criar tarefa com título vazio | Erro de validação de campo obrigatório (400) |
+
+---
+
 ## Como executar localmente
 
 1. Instalar dependências:
