@@ -1,70 +1,73 @@
-# Testing Strategy
+# Estratégia de Testes
 
 ## Objetivo
 
-Garantir que a API entregue comportamento consistente, seguro e previsível do ponto de vista de contrato e regra de negócio.
+Garantir que a API entregue um comportamento consistente, seguro e previsível, tanto do ponto de vista de contrato (OpenAPI) quanto de regras de negócio.
 
-## Ferramentas
+## Ferramentas Utilizadas
 
-- Mocha
-- Chai
-- Supertest
+* **Mocha:** Framework de testes para estruturar a execução.
+* **Chai:** Biblioteca de asserções (assertions) para validar os resultados.
+* **Supertest:** Ferramenta para testar endpoints HTTP de forma programática.
 
-## Tipo de teste atual
+## Tipo de Teste Atual
 
-O projeto utiliza principalmente testes de integração de API, exercitando a aplicação pelo ponto de entrada HTTP.
+O projeto foca primariamente em **testes de integração de API**. Isso significa que a aplicação é testada através de seus pontos de entrada HTTP, garantindo que a comunicação entre as camadas (rotas, controllers, services e repositórios) esteja funcionando corretamente.
 
-## Cobertura atual
+---
+
+## Cobertura de Testes
 
 ### Usuários
-
-- criação com sucesso
-- email duplicado
-- senha inválida
+* [x] Criação de conta com sucesso.
+* [x] Impedimento de e-mail duplicado.
+* [x] Validação de senha inválida.
 
 ### Autenticação
+* [x] Login realizado com sucesso.
+* [x] Bloqueio por senha incorreta.
+* [x] Bloqueio por e-mail não cadastrado.
+* [x] Validação de payload (corpo da requisição) inválido.
+* [x] Consulta de dados do usuário autenticado (`/me`).
 
-- login com sucesso
-- senha incorreta
-- email não cadastrado
-- payload inválido
-- consulta do usuário autenticado
+### Tarefas (Tasks)
+* [x] Criação de tarefas com sucesso.
+* [x] Listagem restrita apenas às tarefas do usuário autenticado.
+* [x] Filtros por `status`.
+* [x] Busca textual por `title` (título) e `description` (descrição).
+* [x] Ordenação por `createdAt`, `updatedAt` e `title`.
+* [x] Paginação funcional com parâmetros `page` e `limit`.
+* [x] Busca de tarefa específica por ID.
+* [x] Atualização parcial de dados.
+* [x] Exclusão de tarefas.
+* [x] Tratamento de Token de autenticação ausente ou inválido.
+* [x] Validação de status inválido.
+* [x] Bloqueio de `PATCH` com payload vazio.
+* [x] Bloqueio de campos desconhecidos no corpo da requisição.
+* [x] Tratamento de recurso inexistente.
+* [x] **Segurança:** Bloqueio de acesso a recursos pertencentes a outros usuários.
 
-### Tarefas
+### Tratamento Global de Erros
+* [x] Resposta para rotas inexistentes (404).
+* [x] Resposta para JSON malformado na requisição (400).
 
-- criação com sucesso
-- listagem somente do usuário autenticado
-- filtros por `status`
-- busca textual por `title` e `description`
-- ordenação por `createdAt`, `updatedAt` e `title`
-- paginação com `page` e `limit`
-- busca por ID
-- atualização parcial
-- exclusão
-- token ausente
-- token inválido
-- status inválido
-- payload vazio no `PATCH`
-- campos desconhecidos
-- recurso inexistente
-- recurso pertencente a outro usuário
+---
 
-### Tratamento global de erro
+## Decisões de Arquitetura de Testes
 
-- rota inexistente
-- JSON malformado
+> [!IMPORTANT]
+> Algumas decisões foram tomadas para elevar o nível de segurança e robustez da API:
 
-## Decisões importantes
+* **Autenticação:** Qualquer falha de credenciais retorna o status `401 Unauthorized`.
+* **Privacidade:** Se um usuário tentar acessar ou manipular uma tarefa que pertence a outro usuário, a API retornará `404 Not Found` em vez de `403 Forbidden`. Isso evita a **enumeração de recursos**, impedindo que um atacante saiba se um ID específico existe no banco.
+* **Rigidez de Contrato:** O envio de campos desconhecidos ou queries inválidas resulta em `400 Bad Request`.
+* **Validação de Atualização:** O método `PATCH` exige que ao menos um campo válido seja enviado para processar a alteração.
 
-- autenticação inválida retorna `401`
-- recurso de outro usuário retorna `404` para evitar vazamento de informação
-- payload com campos desconhecidos retorna `400`
-- `PATCH` exige ao menos um campo válido para atualização
-- queries inválidas de filtro, paginação e ordenação retornam `400`
+---
 
-## Próximos incrementos sugeridos
+## Próximos Incrementos Sugeridos
 
-- testes para cenários de concorrência na persistência em JSON
-- testes de contrato mais detalhados para Swagger
-- cobertura de casos de borda para `users` e `auth`
-- validação dos workflows de CI no GitHub Actions
+1.  **Concorrência:** Testes para cenários de escrita simultânea na persistência em arquivos JSON.
+2.  **Contrato:** Validar se a resposta da API condiz exatamente com o definido no arquivo `swagger.json`.
+3.  **Casos de Borda:** Aprofundar os testes de `users` e `auth` (ex: caracteres especiais, limites de tamanho de string).
+4.  **Automação:** Monitorar os tempos de execução dos workflows no GitHub Actions para otimizar o feedback do CI.
