@@ -1,5 +1,3 @@
-# Estratégia de Testes
-
 ## Objetivo
 
 Garantir que a API entregue um comportamento consistente, seguro e previsível, tanto do ponto de vista de contrato (OpenAPI) quanto de regras de negócio.
