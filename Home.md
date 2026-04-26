@@ -90,7 +90,7 @@ Os testes de integração atuais cobrem:
 - JSON malformado retornando `400`
 - rota inexistente retornando `404`
 
-## 📋 Plano de Testes (Casos de Teste)
+## Plano de Testes (Casos de Teste)
 
 Os casos de teste abaixo foram mapeados para garantir a cobertura das regras de negócio e a resiliência da API.
 
