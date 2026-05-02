@@ -1,46 +1,53 @@
 # Test Charter, API Smart Tasks
 
-**Baseado em Session-Based Test Management, John Bach, 2001**
+Baseado em Session-Based Test Management, John Bach, 2001
 
 ---
 
 ## Informações da Sessão
 
-| Data e Hora do Início | Testador      | Módulo          | Duração |
-|------------------------|--------------|------------------|---------|
-| 02 de maio de 2026 10:24 | Dennys Matos | API Smart Tasks | 45 min  |
+| Campo                  | Valor             |
+|-----------------------|------------------|
+| Data e Hora           | 02/05/2026 10:24 |
+| Testador              | Dennys Matos     |
+| Módulo                | API Smart Tasks  |
+| Duração               | 45 minutos       |
 
 ---
 
 ## Charter 1, Validação de Mensagens de Erro e Resiliência
 
-**Missão**
+### Missão
 
-Explore os endpoints de gerenciamento de usuários e tarefas com entradas inválidas, tipos incorretos e cenários de erro, para avaliar se as mensagens retornadas são claras, acionáveis e aderentes ao padrão `ErrorResponse`.
+Explorar os endpoints de usuários e tarefas com entradas inválidas, tipos incorretos e cenários de erro para avaliar se as mensagens retornadas são claras, acionáveis e aderentes ao padrão `ErrorResponse`.
 
-**Objetivos**
+### Objetivos
 
 - Validar padronização das mensagens de erro
 - Verificar clareza e utilidade para o consumidor da API
 - Garantir aderência ao contrato definido no Swagger
 - Avaliar comportamento em cenários de falha
 
-**Notas da Sessão**
+### Notas da Sessão
 
-- (I) Cadastro de usuário com senha menor que 6 caracteres foi corretamente bloqueado conforme `CreateUserRequest`
-- (I) Validação de formato de e-mail funcionou conforme `format: email`
-- (R) Mensagens genéricas em payloads malformados dificultam diagnóstico pelo frontend
-- (I) Validação de `status` fora do enum retornou erro consistente
+- (I) Senha com menos de 6 caracteres foi corretamente bloqueada conforme `CreateUserRequest`
+- (I) Validação de formato de e-mail funcionou corretamente
+- (R) Mensagens genéricas dificultam diagnóstico em payloads malformados
+- (I) Validação de status fora do enum retornou erro consistente
 
-**Defeitos Encontrados**
+Legenda  
+(I) Informação  
+(R) Risco
 
-- Inconsistência de idioma no campo `message`, alternando entre inglês e português
-- `UpdateTaskRequest` permite valores nulos indevidos, quebrando regra de integridade
-- Endpoint `/health` não segue padrão `ErrorResponse` em falhas
+### Defeitos Encontrados
 
-**Questões em Aberto**
+- Inconsistência de idioma no campo `message`
+- `UpdateTaskRequest` permite valores nulos indevidos
+- Endpoint `/health` não segue padrão `ErrorResponse`
 
-- Erros de campos obrigatórios devem ser retornados em lote ou individualmente
+### Questões em Aberto
+
+- Erros devem ser retornados em lote ou individualmente
 - Existe validação de tamanho máximo não documentada no campo `title`
 - Deve haver padronização única de idioma nas mensagens
 
@@ -48,58 +55,177 @@ Explore os endpoints de gerenciamento de usuários e tarefas com entradas invál
 
 ## Charter 2, Integridade de Dados com Heurística CRUD
 
-**Missão**
+### Contexto
 
-Explore os endpoints de usuários, autenticação e tarefas com foco nas operações de criar, ler, atualizar e deletar, para validar a integridade, consistência e previsibilidade dos dados ao longo do ciclo de vida das entidades.
-
-**Objetivos**
-
-- Garantir consistência entre operações CRUD
-- Validar aderência aos schemas definidos no Swagger
-- Identificar falhas de integridade e persistência
-- Avaliar comportamento com dados inválidos, duplicados e estados intermediários
-
----
-
-### Áreas de Exploração
-
-**Create**
-
-- Validar criação com dados válidos e inválidos
-- Verificar campos obrigatórios e regras como `minLength` e `enum`
-- Testar duplicidade de dados como e-mail
-- Confirmar persistência correta
-
-**Read**
-
-- Validar listagem com paginação
-- Confirmar consistência dos dados retornados
-- Verificar isolamento por usuário autenticado
-- Testar leitura de recursos inexistentes
-
-**Update**
-
-- Validar atualizações parciais e completas
-- Garantir que campos não enviados não sejam alterados
-- Verificar consistência entre regras de criação e atualização
-- Testar comportamento com valores inválidos ou nulos
-
-**Delete**
-
-- Validar exclusão de recursos existentes
-- Garantir que dados deletados não sejam retornados
-- Testar idempotência
-- Avaliar impacto em leituras subsequentes
-
-**Consistência e Resiliência**
-
-- Validar uso do padrão `ErrorResponse` em erros
-- Avaliar clareza e padronização das mensagens
-- Verificar integridade referencial entre entidades
-- Testar comportamento em falhas simuladas
+| Campo        | Valor                         |
+|--------------|------------------------------|
+| Projeto      | Smart Tasks API              |
+| Data         | 2026-05-02                   |
+| Executor     | Dennys Matos                 |
+| Duração      | Aproximadamente 2 horas      |
+| Ambiente     | http://localhost:3099        |
+| Versão       | Swagger /api-docs            |
 
 ---
 
-## Foco Principal
+### Missão
 
-Garantir que todas as operações da API preservam integridade, consistência e previsibilidade dos dados, mantendo alinhamento com o contrato definido no Swagger.
+Explorar os endpoints de usuários, autenticação e tarefas com foco em criar, ler, atualizar e deletar, validando integridade e consistência dos dados.
+
+---
+
+### Resumo Executivo
+
+| Dimensão                              | Status |
+|--------------------------------------|--------|
+| Schemas alinhados com Swagger        | OK     |
+| Campos obrigatórios                  | OK     |
+| Duplicidade de dados                 | OK     |
+| Isolamento por usuário               | OK     |
+| Integridade referencial              | OK     |
+| Persistência                         | OK     |
+| Content-Type ausente                 | BUG    |
+| Consistência entre endpoints         | ALERTA |
+| Idempotência do DELETE               | OBS    |
+
+Bugs encontrados  
+1 crítico  
+1 inconsistência  
+1 observação
+
+---
+
+### Cobertura de Testes
+
+| Área                  | Endpoint            | Casos |
+|----------------------|---------------------|-------|
+| Create User          | POST /users         | TC01–TC12 |
+| Auth Login           | POST /auth/login    | TC13–TC19 |
+| Read User            | GET /users/me       | TC20–TC25 |
+| Create Task          | POST /tasks         | TC26–TC36 |
+| List Tasks           | GET /tasks          | TC37–TC52 |
+| Read Task            | GET /tasks/:id      | TC53–TC56 |
+| Update Task          | PATCH /tasks/:id    | TC57–TC69 |
+| Delete Task          | DELETE /tasks/:id   | TC70–TC77 |
+| Consistência         | Geral               | TC78–TC97 |
+
+Total executado  
+97 casos
+
+---
+
+### Principais Achados
+
+#### Bug Crítico
+
+Content-Type ausente gera erro 500 com vazamento de código interno
+
+Impacto  
+- Exposição de detalhes internos  
+- Retorno incorreto de erro  
+- Quebra de padrão da API  
+
+---
+
+#### Inconsistência
+
+POST /users aceita campos extras enquanto outros endpoints rejeitam
+
+Impacto  
+- Comportamento inconsistente  
+- Possível risco de segurança futura  
+
+---
+
+#### Observação
+
+DELETE retorna 404 na segunda execução
+
+Nota  
+Comportamento aceitável, porém deve ser documentado
+
+---
+
+### Integridade do Ciclo CRUD
+
+CREATE → READ → UPDATE → DELETE → READ
+
+Resultado  
+Todos os fluxos funcionam corretamente com persistência garantida
+
+---
+
+### Regras Validadas
+
+#### Campos Imutáveis
+
+| Campo      | Status |
+|------------|--------|
+| id         | OK     |
+| userId     | OK     |
+| createdAt  | OK     |
+| updatedAt  | OK     |
+
+---
+
+#### Normalização de Dados
+
+| Campo        | Regra             | Status |
+|--------------|------------------|--------|
+| Email        | lowercase + trim | OK     |
+| Nome         | trim             | OK     |
+| Title        | trim             | OK     |
+| Description  | trim             | OK     |
+
+---
+
+#### Segurança
+
+- Password nunca retornado
+- Mensagens de login genéricas
+- JWT sem dados sensíveis
+
+---
+
+#### Isolamento entre usuários
+
+- Usuário acessa apenas seus dados
+- Acesso indevido retorna 404
+- Update e delete respeitam isolamento
+
+---
+
+### Conformidade com Swagger
+
+| Schema              | Status |
+|---------------------|--------|
+| UserResponse        | OK     |
+| LoginResponse       | OK     |
+| TaskResponse        | OK     |
+| TaskListResponse    | OK     |
+| ErrorResponse       | OK     |
+
+---
+
+### Heurísticas Aplicadas
+
+- CRUD completo
+- Boundary values
+- Goldilocks
+- Consistência entre endpoints
+- Isolamento entre usuários
+- Validação de contrato Swagger
+
+---
+
+### Itens para Regressão
+
+- Testar busca com acentuação
+- Testar concorrência no armazenamento JSON
+- Testar adulteração de JWT
+- Testar corrupção de arquivos JSON
+- Testar integridade após falhas
+
+---
+
+Documento gerado a partir da execução prática do Test Charter com foco em integridade de dados utilizando heurística CRUD.
